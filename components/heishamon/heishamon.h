@@ -127,6 +127,8 @@ class HeishamonComponent : public Component, public uart::UARTDevice {
   ZoneSensorMode get_zone_sensor_mode(uint8_t zone) const {
     return zone == 2 ? this->zone2_sensor_mode_ : this->zone1_sensor_mode_;
   }
+  // Called after each decoded heat pump frame, once the zone state above is up to date
+  void add_on_frame_callback(std::function<void()> &&callback) { this->frame_callbacks_.push_back(std::move(callback)); }
 
   // DHW (Domestic Hot Water) getters
   float get_dhw_current_temperature() const { return this->dhw_current_temp_; }
@@ -181,6 +183,8 @@ class HeishamonComponent : public Component, public uart::UARTDevice {
   std::vector<class HeishamonWaterHeater *> water_heater_components_;
 #endif
   
+  std::vector<std::function<void()>> frame_callbacks_;
+
   // Climate state tracking
   bool heatpump_on_{false};
   uint8_t operation_mode_{0};  // byte 6, low 6 bits (TOP4 raw)

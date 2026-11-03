@@ -1,6 +1,25 @@
 # Status — esphome-heishamon
 
-> MàJ : 2026-10-22
+> MàJ : 2026-11-03
+
+**Thermostat d'ambiance `type: room` (branche `feature/room-compensation`, 2026-11-03,
+NON poussée, NON flashée).** But : remplacer le thermostat Netatmo (contact tout-ou-rien
+sur l'entrée « thermostat externe ») par une loi d'eau pure corrigée par la température
+d'une pièce. Le climate a pour consigne et mesure des températures **de pièce** ; la PAC
+reste sur sa courbe et seul le décalage (TOP27, ±5 K entiers) bouge : PI (gain 2 K/K,
+intégrale 4 h, anti-windup), hystérésis 0,2 K, au plus une écriture / 15 min. Au-delà de
+la portée du décalage (décalage à −5 et pièce ≥ consigne + 1 K) la zone est coupée
+(`request_zone_demand(OFF)` → *DHW only* si l'ECS est active, l'ECS continue), puis
+relancée sous la consigne ou après 6 h ; ≥ 30 min entre deux bascules ; la pause survit
+au reboot. Température perdue (NAN / 30 min sans valeur) → décalage 0 et chauffage relancé.
+Préréglages Confort / Éco / Absence + « Hors-gel ». Changement de mode fait ailleurs
+(télécommande…) suivi après 2 min. Maths isolées dans `room_compensation.h`, testées sur
+l'hôte (`tests/test_room_compensation.cpp`, job CI « Host Unit Tests »). Doc :
+`docs/CLIMATE.md` § Room Compensation. Compilé sans warning (ESPHome 2026.10.0) :
+example-full-featured, example-esp8266, et la config de l'appareil.
+**À valider sur la PAC réelle** : ni `SetZ1HeatRequestTemperature` (décalage, négatif
+compris) ni la bascule *Heat+DHW* ↔ *DHW only* n'ont encore été vus sur la PAC (le climate
+Z1 refait le 2026-10-22 n'est pas encore flashé, cf. prochaines étapes).
 
 **État :** Composant compatible protocole HeishaMon v4.1.6. **Mode actif EN SERVICE,
 commandes SET validées sur la PAC réelle** (2026-08-11) : SetQuietMode ✅,

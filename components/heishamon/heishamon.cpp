@@ -1373,6 +1373,9 @@ void HeishamonComponent::decode_and_notify_sensors(const std::vector<uint8_t> &d
       climate->update_from_heishamon();
     }
 #endif
+    for (auto &callback : this->frame_callbacks_) {
+      callback();
+    }
 #ifdef USE_WATER_HEATER
     // Notify DHW (Water Heater) components
     for (auto *wh : this->water_heater_components_) {

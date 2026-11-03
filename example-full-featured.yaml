@@ -80,6 +80,27 @@ heishamon:
 # SENSORS - Temperature, Power, Pressure, Flow
 # =============================================================================
 sensor:
+  # ============== ROOM TEMPERATURE (for the room climate below) ==============
+  # Any sensor works. A Home Assistant one only publishes on change and keeps its
+  # last value when Home Assistant goes away, so it is re-published every minute
+  # and turned to NAN (unknown) while Home Assistant is not connected.
+  - platform: homeassistant
+    id: living_room_temperature_ha
+    entity_id: sensor.living_room_temperature
+    internal: true
+
+  - platform: template
+    id: living_room_temperature
+    name: "Living Room Temperature"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 1
+    update_interval: 60s
+    lambda: |-
+      if (!api::global_api_server->is_connected_with_state_subscription())
+        return NAN;
+      return id(living_room_temperature_ha).state;
+
   # ============== BASIC STATE SENSORS ==============
   - platform: heishamon
     heishamon_id: heisha_main
@@ -881,6 +902,22 @@ climate:
     zone_id: 2
     supports_heat: true
     supports_cool: false
+
+  # Zone 1 room thermostat: keeps the zone on its compensation curve and moves the
+  # curve shift from a room temperature (see docs/CLIMATE.md, "Room compensation")
+  - platform: heishamon
+    type: room
+    heishamon_id: heisha_main
+    name: "Zone 1 Room Thermostat"
+    zone_id: 1
+    room_sensor: living_room_temperature
+    presets:
+      comfort: 20
+      eco: 18
+      away: 16
+      frost: 8
+    curve_shift:
+      name: "Zone 1 Curve Shift"
 
   # Zone 1 Cooling Climate (optional - enable if you have cooling)
   # - platform: heishamon
