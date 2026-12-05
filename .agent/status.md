@@ -1,9 +1,10 @@
 # Status — esphome-heishamon
 
-> MàJ : 2026-11-03
+> MàJ : 2026-12-05
 
 **Thermostat d'ambiance `type: room` (branche `feature/room-compensation`, 2026-11-03,
-NON poussée, NON flashée).** But : remplacer le thermostat Netatmo (contact tout-ou-rien
+NON poussée, NON flashée ; compile avec la config de l'appareil sous ESPHome 2026.11.2
+le 2026-12-05).** But : remplacer le thermostat Netatmo (contact tout-ou-rien
 sur l'entrée « thermostat externe ») par une loi d'eau pure corrigée par la température
 d'une pièce. Le climate a pour consigne et mesure des températures **de pièce** ; la PAC
 reste sur sa courbe et seul le décalage (TOP27, ±5 K entiers) bouge : PI (gain 2 K/K,
@@ -17,9 +18,16 @@ Préréglages Confort / Éco / Absence + « Hors-gel ». Changement de mode fait
 l'hôte (`tests/test_room_compensation.cpp`, job CI « Host Unit Tests »). Doc :
 `docs/CLIMATE.md` § Room Compensation. Compilé sans warning (ESPHome 2026.10.0) :
 example-full-featured, example-esp8266, et la config de l'appareil.
-**À valider sur la PAC réelle** : ni `SetZ1HeatRequestTemperature` (décalage, négatif
-compris) ni la bascule *Heat+DHW* ↔ *DHW only* n'ont encore été vus sur la PAC (le climate
-Z1 refait le 2026-10-22 n'est pas encore flashé, cf. prochaines étapes).
+**À valider sur la PAC réelle** : `SetZ1HeatRequestTemperature` (décalage, négatif
+compris) n'a jamais été vu sur la PAC. La bascule *Heat+DHW* ↔ *DHW only*, elle, a
+marché le 2026-11-30 (jour rouge, piloté depuis Home Assistant).
+**Mise en service prête (2026-12-05)** : PAC passée en sonde zone 1 « Température eau »
+à la télécommande le 2026-12-02 (le Netatmo n'agit plus, loi d'eau seule depuis) ;
+Home Assistant prêt sur sa branche `chauffage-heishamon` (température de référence
+`sensor.temperature_de_reference_chauffage`, réglages, jours rouges) ; config de
+l'appareil en brouillon (`~/Dev/Home-AssistantConfig/.agent/esp-heishamon.draft.yaml` :
+climate « Thermostat maison », presets 19/18/12/8, ancien climate eau et number
+« Consigne chauffage zone 1 » retirés).
 
 **État :** Composant compatible protocole HeishaMon v4.1.6. **Mode actif EN SERVICE,
 commandes SET validées sur la PAC réelle** (2026-08-11) : SetQuietMode ✅,
@@ -28,7 +36,7 @@ PAC : WH-ADC1216H6E5 (All-In-One T-CAP 12 kW, TOP92 `E2 CF 0B 75 09 12 D0 0C 05 
 **Climate refait (2026-10-22)** : en loi d'eau, TOP27 est un décalage ±5 (d'où le
 « Chauffage 0 °C ») → le thermostat affiche courbe(T ext) + décalage et convertit la
 consigne en décalage ; Heat/Off pilotent enfin SetOperationMode/SetZones/SetHeatpump
-(c'étaient des stubs). PAC réelle : loi d'eau, sonde zone 1 = thermostat externe,
+(c'étaient des stubs). PAC réelle : loi d'eau, sonde zone 1 = température eau (thermostat externe jusqu'au 2026-12-02),
 courbe 60 °C@-5 / 40 °C@15. TOP42 suit la cible ECS pendant la production d'ECS
 (60 °C lu) → inutilisable comme consigne de zone. Fixes de la campagne : troncature buffer commandes
 (20 → 110 o), cadence optional PCB, switches pilotables, `tx_enable_pin` (GPIO5),
@@ -54,7 +62,8 @@ LOW = listen-only) et notre firmware ne le pilotait pas. Fix : option `tx_enable
 du composant (pilotée selon `listen_only`), `tx_enable_pin: GPIO5` dans le YAML device.
 
 **Prochaines étapes :**
-- [ ] Flasher et valider le climate Z1 sur la PAC (consigne → décalage, Heat/Off)
+- [ ] Flasher le thermostat de la maison et valider l'écriture du décalage sur la PAC (journée douce, quelqu'un sur place)
+- [ ] Fusionner la branche dans `dev`/`main`, puis repasser l'appareil sur `ref: main`
 - [ ] Implémenter le forwarding proxy vers le port CZ-TAW1 (uart2 GPIO8/9, comme l'upstream) si l'ancien HeishaMon doit resservir de moniteur
 - [ ] Compléter la table de commandes depuis l'upstream (SetSmartGridMode, SetZ*RoomTemp/WaterTemp…) pour ré-offrir proprement les contrôles retirés de number.py
 - [ ] Implémenter le décodage des trames « extra » (0x21) et optional PCB (0xF1) — TODO dans `on_protocol_data_received`
