@@ -1,13 +1,12 @@
 # Status — esphome-heishamon
 
-> MàJ : 2026-12-05
+> MàJ : 2026-12-05 (après mise en service)
 
-**Thermostat d'ambiance `type: room` (branche `feature/room-compensation`, 2026-11-03,
-NON poussée, NON flashée ; compile avec la config de l'appareil sous ESPHome 2026.11.2
-le 2026-12-05).** But : remplacer le thermostat Netatmo (contact tout-ou-rien
-sur l'entrée « thermostat externe ») par une loi d'eau pure corrigée par la température
-d'une pièce. Le climate a pour consigne et mesure des températures **de pièce** ; la PAC
-reste sur sa courbe et seul le décalage (TOP27, ±5 K entiers) bouge : PI (gain 2 K/K,
+**Thermostat d'ambiance `type: room` (2026-11-03, EN SERVICE sur la PAC depuis le
+2026-12-05, fusionné dans `dev`/`main`).** But : remplacer le thermostat Netatmo (contact
+tout-ou-rien sur l'entrée « thermostat externe ») par une loi d'eau pure corrigée par la
+température d'une pièce. Le climate a pour consigne et mesure des températures **de pièce** ;
+la PAC reste sur sa courbe et seul le décalage (TOP27, ±5 K entiers) bouge : PI (gain 2 K/K,
 intégrale 4 h, anti-windup), hystérésis 0,2 K, au plus une écriture / 15 min. Au-delà de
 la portée du décalage (décalage à −5 et pièce ≥ consigne + 1 K) la zone est coupée
 (`request_zone_demand(OFF)` → *DHW only* si l'ECS est active, l'ECS continue), puis
@@ -16,18 +15,14 @@ au reboot. Température perdue (NAN / 30 min sans valeur) → décalage 0 et cha
 Préréglages Confort / Éco / Absence + « Hors-gel ». Changement de mode fait ailleurs
 (télécommande…) suivi après 2 min. Maths isolées dans `room_compensation.h`, testées sur
 l'hôte (`tests/test_room_compensation.cpp`, job CI « Host Unit Tests »). Doc :
-`docs/CLIMATE.md` § Room Compensation. Compilé sans warning (ESPHome 2026.10.0) :
-example-full-featured, example-esp8266, et la config de l'appareil.
-**À valider sur la PAC réelle** : `SetZ1HeatRequestTemperature` (décalage, négatif
-compris) n'a jamais été vu sur la PAC. La bascule *Heat+DHW* ↔ *DHW only*, elle, a
-marché le 2026-11-30 (jour rouge, piloté depuis Home Assistant).
-**Mise en service prête (2026-12-05)** : PAC passée en sonde zone 1 « Température eau »
-à la télécommande le 2026-12-02 (le Netatmo n'agit plus, loi d'eau seule depuis) ;
-Home Assistant prêt sur sa branche `chauffage-heishamon` (température de référence
-`sensor.temperature_de_reference_chauffage`, réglages, jours rouges) ; config de
-l'appareil en brouillon (`~/Dev/Home-AssistantConfig/.agent/esp-heishamon.draft.yaml` :
-climate « Thermostat maison », presets 19/18/12/8, ancien climate eau et number
-« Consigne chauffage zone 1 » retirés).
+`docs/CLIMATE.md` § Room Compensation.
+**Validé sur la PAC réelle le 2026-12-05** (flash local, ESPHome 2026.11.2 ; T ext 8 °C,
+maison 20,9 °C, consigne 19 °C) : décalage −4 écrit et relu sur TOP27, cible d'eau
+47 → 43 °C, départ stabilisé à 43,75–44,25 °C en ~20 min ; une heure plus tard décalage
+−5 (cible 42 °C) puis coupure de zone → *DHW only*, ECS maintenue. Température pièce =
+`sensor.temperature_de_reference_chauffage` de Home Assistant (moyenne des sondes à
+l'étiquette « reference_chauffage »), poussée par l'API ; NAN si l'API est coupée.
+PAC en sonde zone 1 « Température eau » depuis le 2026-12-02 (réglé à la télécommande).
 
 **État :** Composant compatible protocole HeishaMon v4.1.6. **Mode actif EN SERVICE,
 commandes SET validées sur la PAC réelle** (2026-08-11) : SetQuietMode ✅,
@@ -62,9 +57,8 @@ LOW = listen-only) et notre firmware ne le pilotait pas. Fix : option `tx_enable
 du composant (pilotée selon `listen_only`), `tx_enable_pin: GPIO5` dans le YAML device.
 
 **Prochaines étapes :**
-- [ ] Flasher le thermostat de la maison et valider l'écriture du décalage sur la PAC (journée douce, quelqu'un sur place)
-- [ ] Fusionner la branche dans `dev`/`main`, puis repasser l'appareil sur `ref: main`
+- [ ] Observer la relance après une coupure de zone (sous la consigne, ou au bout de 6 h) et la remontée en confort au retour d'absence
 - [ ] Implémenter le forwarding proxy vers le port CZ-TAW1 (uart2 GPIO8/9, comme l'upstream) si l'ancien HeishaMon doit resservir de moniteur
 - [ ] Compléter la table de commandes depuis l'upstream (SetSmartGridMode, SetZ*RoomTemp/WaterTemp…) pour ré-offrir proprement les contrôles retirés de number.py
 - [ ] Implémenter le décodage des trames « extra » (0x21) et optional PCB (0xF1) — TODO dans `on_protocol_data_received`
-- [ ] Taguer une release vX.Y.Z pour épingler les devices (actuellement `ref: dev`)
+- [ ] Taguer une release vX.Y.Z pour épingler les devices (actuellement `ref: main`)
