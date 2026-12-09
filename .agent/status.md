@@ -1,6 +1,6 @@
 # Status — esphome-heishamon
 
-> MàJ : 2026-12-05 (après mise en service)
+> MàJ : 2026-12-09
 
 **Thermostat d'ambiance `type: room` (2026-11-03, EN SERVICE sur la PAC depuis le
 2026-12-05, fusionné dans `dev`/`main`).** But : remplacer le thermostat Netatmo (contact
@@ -27,7 +27,7 @@ PAC en sonde zone 1 « Température eau » depuis le 2026-12-02 (réglé à la t
 **État :** Composant compatible protocole HeishaMon v4.1.6. **Mode actif EN SERVICE,
 commandes SET validées sur la PAC réelle** (2026-08-11) : SetQuietMode ✅,
 SetForceDHW ✅ (TOP2 confirmé), SetDHWTemp ✅ (60→61→60 confirmé par TOP9).
-PAC : WH-ADC1216H6E5 (All-In-One T-CAP 12 kW, TOP92 `E2 CF 0B 75 09 12 D0 0C 05 11`).
+PAC : WH-ADC1216H6E5 (All-In-One T-CAP, groupe extérieur WH-UX09HE5 9 kW d'après TOP92 et la note de dimensionnement, TOP92 `E2 CF 0B 75 09 12 D0 0C 05 11`).
 **Climate refait (2026-10-22)** : en loi d'eau, TOP27 est un décalage ±5 (d'où le
 « Chauffage 0 °C ») → le thermostat affiche courbe(T ext) + décalage et convertit la
 consigne en décalage ; Heat/Off pilotent enfin SetOperationMode/SetZones/SetHeatpump
@@ -57,6 +57,7 @@ LOW = listen-only) et notre firmware ne le pilotait pas. Fix : option `tx_enable
 du composant (pilotée selon `listen_only`), `tx_enable_pin: GPIO5` dans le YAML device.
 
 **Prochaines étapes :**
+- [ ] Essayer l'appoint de chauffage (6 kW) : `SetRoomHeaterState` corrigé le 2026-12-09 (« Free » envoyait b01 = bloqué) ; autoriser + seuil ext. haut, vérifier TOP60, puis rebloquer
 - [ ] Observer la relance après une coupure de zone (sous la consigne, ou au bout de 6 h) et la remontée en confort au retour d'absence
 - [ ] Implémenter le forwarding proxy vers le port CZ-TAW1 (uart2 GPIO8/9, comme l'upstream) si l'ancien HeishaMon doit resservir de moniteur
 - [ ] Compléter la table de commandes depuis l'upstream (SetSmartGridMode, SetZ*RoomTemp/WaterTemp…) pour ré-offrir proprement les contrôles retirés de number.py

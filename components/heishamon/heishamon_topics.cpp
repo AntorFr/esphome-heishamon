@@ -180,8 +180,10 @@ std::vector<CommandConfig> HeishamonTopics::get_available_commands() {
     create_command("SetQuietModePriority", 11, CommandEncoding::BIT_SHIFT_4, "Set quiet mode priority"),
     
     // --- DHW/Room heater state (byte 9) ---
+    // Two-bit fields, b01 = blocked, b10 = free (0 leaves the field unchanged):
+    // DHW heater in bits 5-6, room heater in bits 7-8 (upstream CMD_ONOFF(9, 2) / CMD_ONOFF(9, 0))
     create_command("SetDHWHeaterState", 9, CommandEncoding::BIT_SHIFT_2, "Set DHW heater state"),
-    create_command("SetRoomHeaterState", 9, CommandEncoding::DIRECT, "Set room heater state"),
+    create_command("SetRoomHeaterState", 9, CommandEncoding::VALUE_PLUS_1, "Set room heater state"),
     
     // --- Config byte 20 ---
     create_command("SetAltExternalSensor", 20, CommandEncoding::ONOFF_16_32, "Set alt external sensor"),
