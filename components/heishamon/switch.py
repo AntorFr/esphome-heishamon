@@ -13,6 +13,7 @@ HeishamonSwitch = heishamon_ns.class_("HeishamonSwitch", switch.Switch)
 HEISHA_SWITCH_TOPICS = {
     # Basic switches (Phase 1)
     "force_dhw": "Force DHW Mode Active",
+    "force_heater": "Force Backup Heater Active",
     "holiday_mode": "Holiday Mode Active",
     "heatpump_state": "Heat Pump State",
     "sterilization": "Sterilization Active",
@@ -36,6 +37,7 @@ HEISHA_SWITCH_TOPICS = {
 # Topics not listed here stay read-only (state display only).
 HEISHA_SWITCH_COMMANDS = {
     "force_dhw": "SetForceDHW",
+    "force_heater": "SetForceHeater",
     "holiday_mode": "SetHolidayMode",
     "heatpump_state": "SetHeatpump",
     "sterilization": "SetForceSterilization",

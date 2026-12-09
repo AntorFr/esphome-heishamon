@@ -208,6 +208,7 @@ their SET command when toggled (ON sends value 1, OFF sends 0).
 | Topic | Description | Command on toggle |
 |-------|-------------|-------------------|
 | `force_dhw` | Force DHW Heating | `SetForceDHW` |
+| `force_heater` | Force Backup Heater (emergency heating) | `SetForceHeater` |
 | `quiet_mode` | Quiet Mode (ON = level 1) | `SetQuietMode` |
 | `holiday_mode` | Holiday Mode | `SetHolidayMode` |
 | `heatpump_state` | Heat Pump On/Off | `SetHeatpump` |

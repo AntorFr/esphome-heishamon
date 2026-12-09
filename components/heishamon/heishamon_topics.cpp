@@ -114,6 +114,9 @@ std::vector<CommandConfig> HeishamonTopics::get_available_commands() {
     create_command("SetForceDHW", 4, CommandEncoding::ONOFF_64_128, "Force DHW heating"),
     create_command("SetForceDefrost", 8, CommandEncoding::ONOFF_0_2, "Force defrost"),
     create_command("SetForceSterilization", 8, CommandEncoding::ONOFF_0_4, "Force sterilization"),
+    // Emergency heating on the backup heater: byte 5 bits 5-6, b01 = off, b10 = on
+    // (upstream CMD_ONOFF(5, 2), read back from TOP68)
+    create_command("SetForceHeater", 5, CommandEncoding::BIT_SHIFT_2, "Force backup heater"),
     create_command("SetReset", 8, CommandEncoding::DIRECT, "Reset error"),
     
     // --- Zone temperature requests ---

@@ -1118,9 +1118,14 @@ void HeishamonComponent::decode_and_notify_sensors(const std::vector<uint8_t> &d
     }
     
     // Force Heater State (byte 5, bits 5&6, getBit5and6) - TOP68
-    if (this->callback_manager_->has_binary_sensor_callback("force_heater_state")) {
+    {
       bool force_heater = (((data[5] >> 2) & 0b11) - 1) > 0;
-      this->callback_manager_->notify_binary_sensor_value("force_heater_state", force_heater);
+      if (this->callback_manager_->has_binary_sensor_callback("force_heater_state")) {
+        this->callback_manager_->notify_binary_sensor_value("force_heater_state", force_heater);
+      }
+      if (this->callback_manager_->has_switch_callback("force_heater")) {
+        this->callback_manager_->notify_switch_value("force_heater", force_heater);
+      }
     }
     
     // Sterilization State (byte 117, bits 5&6, getBit5and6) - TOP69
