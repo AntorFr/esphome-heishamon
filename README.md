@@ -148,6 +148,8 @@ Connect to **CN-NMODE** port for passive monitoring:
 | `heat_power_production` | Heat Power Production | TOP15 |
 | `heat_power_consumption` | Heat Power Consumption | TOP16 |
 | `operations_hours` | Operations Hours | TOP11 |
+| `internal_heater_capacity` | Internal Heater Capacity (3/6/9 kW) | TOP147 |
+| `backup_heater_enable` | Backup Heater Enable, installer menu (0/1) | TOP167 |
 | `z1_water_temp` | Zone 1 Water Temperature | TOP36 |
 | `z2_water_temp` | Zone 2 Water Temperature | TOP37 |
 

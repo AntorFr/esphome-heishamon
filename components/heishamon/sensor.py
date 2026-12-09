@@ -687,6 +687,22 @@ HEISHA_TOPICS = {
         "device_class": None,
         "icon": "mdi:pump",
     },
+    # TOP147 - Internal Heater Capacity (3/6/9 kW, as configured in the heat pump)
+    "internal_heater_capacity": {
+        "name": "Internal Heater Capacity",
+        "topic_id": 147,
+        "unit": "kW",
+        "device_class": None,
+        "icon": "mdi:radiator",
+    },
+    # TOP167 - Backup Heater Enable (installer custom menu: 0 = inactive, 1 = active)
+    "backup_heater_enable": {
+        "name": "Backup Heater Enable",
+        "topic_id": 167,
+        "unit": "",
+        "device_class": None,
+        "icon": "mdi:radiator",
+    },
     # TOP95 - Max Pump Duty
     "max_pump_duty": {
         "name": "Max Pump Duty",

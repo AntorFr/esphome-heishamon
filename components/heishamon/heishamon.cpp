@@ -489,6 +489,18 @@ void HeishamonComponent::decode_and_notify_sensors(const std::vector<uint8_t> &d
       float max_pump_duty = static_cast<float>(data[45] - 1);
       this->callback_manager_->notify_sensor_value("max_pump_duty", max_pump_duty);
     }
+
+    // Internal Heater Capacity (byte 25, bits 5&6: b01 = 3 kW, b10 = 6 kW, b11 = 9 kW) - TOP147
+    if (this->callback_manager_->has_sensor_callback("internal_heater_capacity")) {
+      uint8_t capacity = (data[25] >> 2) & 0b11;
+      this->callback_manager_->notify_sensor_value("internal_heater_capacity", capacity == 0 ? NAN : capacity * 3.0f);
+    }
+
+    // Backup Heater Enable, installer custom menu (byte 120, bits 3&4: b01 = inactive, b10 = active) - TOP167
+    if (this->callback_manager_->has_sensor_callback("backup_heater_enable")) {
+      uint8_t enable = (data[120] >> 4) & 0b11;
+      this->callback_manager_->notify_sensor_value("backup_heater_enable", enable == 0 ? NAN : static_cast<float>(enable - 1));
+    }
     
     // Water Pressure (byte 125: (value - 1) / 50) - TOP115
     if (this->callback_manager_->has_sensor_callback("water_pressure")) {
