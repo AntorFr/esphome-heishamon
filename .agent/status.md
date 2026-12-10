@@ -1,6 +1,6 @@
 # Status — esphome-heishamon
 
-> MàJ : 2026-12-09
+> MàJ : 2026-12-10
 
 **Thermostat d'ambiance `type: room` (2026-11-03, EN SERVICE sur la PAC depuis le
 2026-12-05, fusionné dans `dev`/`main`).** But : remplacer le thermostat Netatmo (contact
@@ -23,6 +23,15 @@ maison 20,9 °C, consigne 19 °C) : décalage −4 écrit et relu sur TOP27, cib
 `sensor.temperature_de_reference_chauffage` de Home Assistant (moyenne des sondes à
 l'étiquette « reference_chauffage »), poussée par l'API ; NAN si l'API est coupée.
 PAC en sonde zone 1 « Température eau » depuis le 2026-12-02 (réglé à la télécommande).
+
+**Appoint de chauffage (branche `fix/room-heater-state`, 2026-12-09/10)** :
+`SetRoomHeaterState` corrigé (b01 = bloqué, b10 = autorisé ; « Free » envoyait b01),
+`SetForceHeater` ajouté (switch `force_heater`, relu sur TOP68), lectures TOP147
+(capacité de l'appoint) et TOP167 (appoint activé au menu installateur). Essai réel du
+2026-12-10 : l'appoint s'allume 30 min après le démarrage du compresseur avec l'eau à
+plus de 4 °C sous sa cible (manuel de service, « Indoor Back-Up Heater Control »).
+Le mode forcé n'agit qu'en cas d'erreur de la PAC (mode secours, manuel § Force Heater
+Mode). TOP147 suit la télécommande (3/6 kW relus à l'arrêt comme en marche).
 
 **État :** Composant compatible protocole HeishaMon v4.1.6. **Mode actif EN SERVICE,
 commandes SET validées sur la PAC réelle** (2026-08-11) : SetQuietMode ✅,
@@ -57,7 +66,7 @@ LOW = listen-only) et notre firmware ne le pilotait pas. Fix : option `tx_enable
 du composant (pilotée selon `listen_only`), `tx_enable_pin: GPIO5` dans le YAML device.
 
 **Prochaines étapes :**
-- [ ] Essayer l'appoint de chauffage (6 kW) : `SetRoomHeaterState` corrigé le 2026-12-09 (« Free » envoyait b01 = bloqué) ; autoriser + seuil ext. haut, vérifier TOP60, puis rebloquer
+- [ ] Vérifier la puissance réelle de l'appoint la prochaine nuit avant un jour rouge (essai du 2026-12-10 : +2,6 kW mesurés avec le menu sur 6 kW ; la pompe gardait un code « 9 kW » réécrit en 6 par la télécommande à 21 h 31, à revoir)
 - [ ] Observer la relance après une coupure de zone (sous la consigne, ou au bout de 6 h) et la remontée en confort au retour d'absence
 - [ ] Implémenter le forwarding proxy vers le port CZ-TAW1 (uart2 GPIO8/9, comme l'upstream) si l'ancien HeishaMon doit resservir de moniteur
 - [ ] Compléter la table de commandes depuis l'upstream (SetSmartGridMode, SetZ*RoomTemp/WaterTemp…) pour ré-offrir proprement les contrôles retirés de number.py
